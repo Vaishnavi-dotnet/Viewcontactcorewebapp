@@ -33,6 +33,16 @@ public class ContactRepository : IContactRepository
         await _context.Contacts.AddAsync(contact);
     }
 
+    public void Update(Contact contact)
+    {
+        _context.Contacts.Update(contact);
+    }
+
+    public void Delete(Contact contact)
+    {
+        _context.Contacts.Remove(contact);
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();

@@ -29,4 +29,23 @@ public class ContactService : IContactService
 
         await _contactRepository.SaveChangesAsync();
     }
+
+    public async Task UpdateAsync(Contact contact)
+    {
+        _contactRepository.Update(contact);
+        await _contactRepository.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var contact = await _contactRepository.GetByIdAsync(id);
+
+        if (contact == null)
+        {
+            return;
+        }
+
+        _contactRepository.Delete(contact);
+        await _contactRepository.SaveChangesAsync();
+    }
 }

@@ -1,8 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace ViewContact.DataAccess.Entities;
 
 public class Contact
@@ -20,4 +16,8 @@ public class Contact
     [Required]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
+
+    public int? AppUserId { get; set; }
+
+    public AppUser? AppUser { get; set; } = null!;
 }
