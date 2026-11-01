@@ -1,0 +1,70 @@
+﻿```cshtml
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-brand-icon">V</div>
+
+        <h1 class="auth-title">Create your account</h1>
+
+        <p class="auth-subtitle">
+            Get started with ViewContact to manage your contacts.
+        </p>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="auth-error" role="alert">
+                @ViewBag.ErrorMessage
+            </div>
+        }
+
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="auth-form-group">
+                <label for="username">Username</label>
+                <input id="username"
+                       name="username"
+                       type="text"
+                       placeholder="Choose a username"
+                       required
+                       maxlength="50"
+                       autocomplete="username"
+                       autofocus />
+            </div>
+
+            <div class="auth-form-group">
+                <label for="password">Password</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       placeholder="Create a password (min. 8 characters)"
+                       required
+                       minlength="8"
+                       autocomplete="new-password" />
+                <small class="text-muted">
+                    Password must contain at least 8 characters.
+                </small>
+            </div>
+
+            <button type="submit" class="auth-submit-button">
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a asp-controller="Account" asp-action="Login">
+                Sign in
+            </a>
+        </div>
+
+    </div>
+</div>
+```
