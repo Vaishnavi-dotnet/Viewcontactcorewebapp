@@ -29,5 +29,16 @@ jobs:
       - name: Build solution
         run: dotnet build ViewContact.Web/ViewContact.Web.slnx --configuration Release --no-restore
 
+      - name: Publish application
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: dotnet publish ViewContact.Web/ViewContact.Web.csproj --configuration Release --no-build --output ./publish
+
+      - name: Upload build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViewContact-Publish
+          path: ./publish
+
       - name: Run unit tests
         run: dotnet test ViewContact.Web/ViewContact.Web.slnx --configuration Release --no-build
