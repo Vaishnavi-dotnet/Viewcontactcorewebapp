@@ -10,8 +10,8 @@ on:
       - main
 
 jobs:
-  build-and-deploy:
-    runs-on: self-hosted
+  build-and-test:
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source code
@@ -42,11 +42,35 @@ jobs:
           name: ViewContact-Publish
           path: ./publish
 
+  deploy-to-iis:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Download published artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ViewContact-Publish
+          path: ./publish
+
       - name: Deploy to IIS
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: powershell
         run: |
-          Import-Module WebAdministration
-          Stop-WebAppPool -Name "YourAppPoolName"
-          Copy-Item "./publish/*" "C:\inetpub\wwwroot\ViewContact" -Recurse -Force
-          Start-WebAppPool -Name "YourAppPoolName"
+          $deployPath = "C:\inetpub\ViewContact"
+          $offlineFile = "$deployPath\app_offline.htm"
+
+          try {
+              Set-Content -Path $offlineFile -Value "Application deployment in progress. Please try again shortly."
+
+              Start-Sleep -Seconds 5
+
+              Copy-Item "./publish/*" $deployPath -Recurse -Force
+
+              Write-Host "Deployment completed successfully."
+          }
+          finally {
+              if (Test-Path $offlineFile) {
+                  Remove-Item $offlineFile -Force
+              }
+          }
