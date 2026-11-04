@@ -55,7 +55,7 @@ jobs:
           path: ./publish
 
       - name: Deploy to IIS
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $deployPath = "C:\inetpub\ViewContact"
           $offlineFile = "$deployPath\app_offline.htm"
