@@ -2,6 +2,7 @@
   <Project Path="../ViewContact.Bussiness/ViewContact.Bussiness.csproj" Id="b021e3b4-cf24-4ea0-9e5b-309632538b0a" />
   <Project Path="../ViewContact.Data/ViewContact.DataAccess.csproj" Id="b4564eea-8053-425b-b503-47ec97e0d19c" />
   <Project Path="../ViewContact.IntegrationTests/ViewContact.IntegrationTests.csproj" Id="3843651d-b789-4098-9039-2ab9064a413c" />
+  <Project Path="../ViewContact.Tests.Nunit/ViewContact.Tests.Nunit.csproj" Id="c78ee84d-9b76-464e-9a70-9d3ea38ee660" />
   <Project Path="../ViewContact.Tests/ViewContact.Tests.csproj" Id="4572a72e-e9b3-4ac4-82b1-ca3630e72dd8" />
   <Project Path="ViewContact.Web.csproj" />
 </Solution>
