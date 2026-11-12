@@ -14,20 +14,62 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      # 2. Setup .NET
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
+      # 3. Install SonarScanner
+      - name: Install SonarScanner
+        run: dotnet tool install --global dotnet-sonarscanner
+
+      - name: Add .NET tools to PATH
+        run: echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      # 4. Begin SonarQube analysis
+      - name: Begin SonarQube Analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin \
+            /k:"Vaishnavi-dotnet_Viewcontactcorewebapp" \
+            /o:"vaishnavi-dotnet" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.exclusions="**/CoverageReport/**,**/TestResults/**,**/bin/**,**/obj/**,**/publish/**" \
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
+
+      # 5. Restore dependencies
       - name: Restore dependencies
         run: dotnet restore ViewContact.Web/ViewContact.Web.slnx
 
+      # 6. Build application
       - name: Build application
         run: dotnet build ViewContact.Web/ViewContact.Web.slnx --configuration Release --no-restore
 
+      # 7. Run tests and collect coverage
+      - name: Run unit tests and collect code coverage
+        run: dotnet test ViewContact.Web/ViewContact.Web.slnx --configuration Release --no-build --collect:"XPlat Code Coverage;Format=cobertura,opencover" --results-directory ./TestResults
+
+      # 8. End SonarQube analysis and upload results
+      - name: End SonarQube Analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+      # 9. Install ReportGenerator
+      - name: Install ReportGenerator
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+
+      # 10. Generate HTML coverage report
       - name: Run unit tests and collect code coverage
         run: dotnet test ViewContact.Web/ViewContact.Web.slnx --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory ./TestResults
 
@@ -43,6 +85,7 @@ jobs:
             "-targetdir:./CoverageReport" \
             "-reporttypes:Html"
 
+      # 11. Upload HTML coverage report
       - name: Upload code coverage report
         uses: actions/upload-artifact@v4
         with:
@@ -50,10 +93,12 @@ jobs:
           path: ./CoverageReport
           if-no-files-found: error
 
+      # 12. Publish application (main push only)
       - name: Publish application
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: dotnet publish ViewContact.Web/ViewContact.Web.csproj --configuration Release --no-build --output ./publish
 
+      # 13. Upload published application
       - name: Upload build artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -61,6 +106,7 @@ jobs:
           name: ViewContact-Publish
           path: ./publish
 
+  # 14. Deploy to IIS (main push only)
   deploy-to-iis:
     needs: build-and-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
