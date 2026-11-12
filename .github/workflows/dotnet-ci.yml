@@ -40,7 +40,7 @@ jobs:
         run: |
           dotnet sonarscanner begin \
             /k:"Vaishnavi-dotnet_Viewcontactcorewebapp" \
-            /o:"Vaishnavi-dotnet" \
+            /o:"vaishnavi-dotnet" \
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.exclusions="**/CoverageReport/**,**/TestResults/**,**/bin/**,**/obj/**,**/publish/**" \
